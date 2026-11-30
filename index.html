@@ -325,7 +325,11 @@ document.getElementById("submitBtn").addEventListener("click", ()=>{
   const desc = document.getElementById("descInput").value.trim();
   const loc = document.getElementById("locInput").value.trim() || "Unknown location";
   const photo = document.getElementById("photoNote").value.trim();
-  if(!desc){ alert("Please describe the issue first."); return; }
+  if(!desc){
+    alert("Please describe the issue first.");
+    document.getElementById("descInput").focus();
+    return;
+  }
 
   const fullText = desc + " " + photo;
   const ai = classify(fullText);
