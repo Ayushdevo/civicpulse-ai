@@ -31,3 +31,8 @@ test('inflected flooding and overflow reports retain their intended priority', (
   }
   assert.equal(classify('a floodlight needs repair').urgency, 'low');
 });
+
+test('typographic dashes preserve multiword hazard matches', () => {
+  assert.equal(classify('A gas–leak was reported').urgency, 'high');
+  assert.equal(classify('A gas–leak was reported').category, 'Safety');
+});
