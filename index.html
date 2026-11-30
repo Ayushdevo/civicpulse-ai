@@ -194,6 +194,7 @@
       <button aria-pressed="false" data-f="Safety">Safety</button>
       <button aria-pressed="false" data-f="General">General</button>
     </div>
+    <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList"></div>
   </section>
 </main>
@@ -267,6 +268,9 @@ function render(){
   list.innerHTML = "";
   const sorted = [...issues].sort((a,b)=> b.ai.score - a.ai.score);
   const filtered = sorted.filter(i => currentFilter==="all" || i.ai.category===currentFilter);
+
+  document.getElementById("queueCount").textContent =
+    `${filtered.length} of ${issues.length} reports shown`;
 
   if(filtered.length === 0){
     const empty = document.createElement("p");
