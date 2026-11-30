@@ -16,3 +16,8 @@ test('category matches respect word boundaries and common plurals', () => {
   assert.equal(classify('exposed wires').category, 'Electrical');
   assert.equal(classify('streetlight outage').category, 'Electrical');
 });
+
+test('common terms for paths and street lighting have a queue category', () => {
+  assert.equal(classify('Damaged sidewalks').category, 'Road');
+  assert.equal(classify('Street lamps failing').category, 'Electrical');
+});
