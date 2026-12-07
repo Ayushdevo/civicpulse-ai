@@ -345,7 +345,7 @@ document.getElementById("reportForm").addEventListener("submit", event=>{
   document.getElementById("description-error").textContent = "";
   const fullText = photo ? desc + ". " + photo : desc;
   const ai = classify(fullText);
-  issues.unshift({ desc, loc, photo, time:"just now", ai });
+  issues.unshift({ desc, loc, photo, time:new Date().toLocaleString(), ai });
   // Reveal the new report even if a different category was selected.
   selectFilter("all");
 
