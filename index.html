@@ -225,7 +225,7 @@ function hasUrgencyTerm(text, key){
 }
 
 function classify(text){
-  const lower = text.toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu, " ");
+  const lower = text.trim().toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu, " ");
   let best = { cat:"General", icon:"📋", color:"#5C6F65", score:0, specificity:0 };
   for(const rule of CATEGORY_RULES){
     const matches = rule.keys.filter(key => {
@@ -245,7 +245,7 @@ function classify(text){
   else if(URGENCY_KEYS.medium.some(k=>hasUrgencyTerm(lower, k))){ urgency="medium"; baseScore = 62; }
 
   // length / detail boosts confidence slightly
-  baseScore = Math.min(99, baseScore + Math.min(8, Math.floor(text.length/40)));
+  baseScore = Math.min(99, baseScore + Math.min(8, Math.floor(lower.length/40)));
 
   return { category: best.cat==="General"?"General":best.cat, icon: best.icon, color: best.color, urgency, score: baseScore };
 }

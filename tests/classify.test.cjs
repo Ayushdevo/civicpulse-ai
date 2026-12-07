@@ -21,3 +21,7 @@ test('priority bands remain ordered even with the detail boost', () => {
   assert.equal(low.urgency, 'low');
   assert.ok(high.score > medium.score && medium.score > low.score);
 });
+
+test('formatting whitespace does not inflate a report score', () => {
+  assert.equal(classify('broken' + ' '.repeat(400) + 'road').score, classify('broken road').score);
+});
