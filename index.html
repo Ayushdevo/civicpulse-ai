@@ -121,7 +121,9 @@
     button.submit-btn{transition:none;}
     button.submit-btn:hover{transform:none;}
   }
-  .issue .left{flex:1;}
+  .issue > div:first-child, .issue .left{min-width:0;}
+  .issue .left{flex:1;overflow-wrap:anywhere;}
+  .card{min-width:0;}
   .issue .cat-icon{
     width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
     font-size:17px;margin-right:10px;flex-shrink:0;
