@@ -165,8 +165,9 @@
     <h2>📍 Report a Civic Issue</h2>
     <form id="reportForm">
     <label for="descInput">What's the issue?</label>
-    <textarea id="descInput" placeholder="e.g. Large pothole near the school gate, cars are swerving into the bike lane to avoid it..."></textarea>
+    <textarea required aria-describedby="description-error" id="descInput" placeholder="e.g. Large pothole near the school gate, cars are swerving into the bike lane to avoid it..."></textarea>
 
+    <p id="description-error" role="alert"></p>
     <label for="locInput">Location</label>
     <div class="loc-row">
       <input type="text" id="locInput" placeholder="e.g. Sector 12 Main Road">
@@ -333,11 +334,12 @@ document.getElementById("reportForm").addEventListener("submit", event=>{
   const loc = document.getElementById("locInput").value.trim() || "Unknown location";
   const photo = document.getElementById("photoNote").value.trim();
   if(!desc){
-    alert("Please describe the issue first.");
+    document.getElementById("description-error").textContent = "Please describe the issue first.";
     document.getElementById("descInput").focus();
     return;
   }
 
+  document.getElementById("description-error").textContent = "";
   const fullText = desc + " " + photo;
   const ai = classify(fullText);
   issues.unshift({ desc, loc, time:"just now", ai });
