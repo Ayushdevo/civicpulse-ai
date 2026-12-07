@@ -14,9 +14,11 @@ test('submission clearly reports that the example is local', () => {
   });
   const document = { createElement: element, querySelectorAll() { return []; },
     getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
-  document.getElementById('descInput').value = 'Road damage';
+  document.getElementById('descInput').value = 'Smell of gas';
+  document.getElementById('photoNote').value = 'leak in water main';
   runInNewContext(script, { document, setTimeout: fn => fn(), alert() {} });
   document.getElementById('reportForm').submit({ preventDefault() {} });
+  assert.match(document.getElementById('aiText').textContent, /category is Water/);
   assert.match(document.getElementById('aiText').textContent, /has not been sent to a department/);
   assert.match(document.getElementById('aiText').textContent, /disappear when the page reloads/);
 });
