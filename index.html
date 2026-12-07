@@ -163,6 +163,7 @@
 <main>
   <section class="card">
     <h2>📍 Report a Civic Issue</h2>
+    <form id="reportForm">
     <label for="descInput">What's the issue?</label>
     <textarea id="descInput" placeholder="e.g. Large pothole near the school gate, cars are swerving into the bike lane to avoid it..."></textarea>
 
@@ -174,7 +175,8 @@
     <label for="photoNote">Optional photo note</label>
     <input type="text" id="photoNote" placeholder="e.g. photo shows standing water, 2ft wide crack">
 
-    <button class="submit-btn" id="submitBtn">Analyze Example</button>
+    <button type="submit" class="submit-btn" id="submitBtn">Analyze Example</button>
+    </form>
     <p>Prototype only: reports stay in this page, are cleared on reload, and are not sent to any authority.</p>
 
     <div class="ai-result" id="aiResult" role="status">
@@ -325,7 +327,8 @@ document.getElementById("filters").addEventListener("click", e=>{
   render();
 });
 
-document.getElementById("submitBtn").addEventListener("click", ()=>{
+document.getElementById("reportForm").addEventListener("submit", event=>{
+  event.preventDefault();
   const desc = document.getElementById("descInput").value.trim();
   const loc = document.getElementById("locInput").value.trim() || "Unknown location";
   const photo = document.getElementById("photoNote").value.trim();

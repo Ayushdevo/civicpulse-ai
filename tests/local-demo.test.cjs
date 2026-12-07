@@ -16,7 +16,7 @@ test('submission clearly reports that the example is local', () => {
     getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
   document.getElementById('descInput').value = 'Road damage';
   runInNewContext(script, { document, setTimeout: fn => fn(), alert() {} });
-  document.getElementById('submitBtn').click();
+  document.getElementById('reportForm').submit({ preventDefault() {} });
   assert.match(document.getElementById('aiText').textContent, /has not been sent to a department/);
   assert.match(document.getElementById('aiText').textContent, /disappear when the page reloads/);
 });

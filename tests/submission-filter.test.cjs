@@ -25,7 +25,7 @@ test('submitting an issue reveals it when another category was selected', () => 
   document.getElementById('filters').click({ target: buttons[1] });
   assert.equal(buttons[1]['aria-pressed'], 'true');
   document.getElementById('descInput').value = 'Water pipe leak at Cedar Terrace';
-  document.getElementById('submitBtn').click();
+  document.getElementById('reportForm').submit({ preventDefault() {} });
   assert.equal(buttons[0]['aria-pressed'], 'true');
   assert.equal(buttons[1]['aria-pressed'], 'false');
   assert.ok(document.getElementById('issueList').children.some(child => child.innerHTML.includes('Water pipe leak at Cedar Terrace')));
