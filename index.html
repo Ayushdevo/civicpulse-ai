@@ -74,7 +74,7 @@
   }
   textarea{resize:vertical;min-height:70px;}
   input:focus, textarea:focus, select:focus{border-color:var(--accent);}
-  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible{
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, .issue-list:focus-visible{
     outline:3px solid var(--primary);
     outline-offset:2px;
   }
@@ -190,7 +190,7 @@
 
   <section class="card">
     <h2>🧭 Local Example Queue <span style="font-weight:400;font-size:12px;color:var(--muted);">(rule-ranked by urgency)</span></h2>
-    <div class="filters" id="filters">
+    <div class="filters" id="filters" role="group" aria-label="Filter reports by category">
       <button aria-pressed="true" data-f="all" class="active">All</button>
       <button aria-pressed="false" data-f="Road">Roads</button>
       <button aria-pressed="false" data-f="Sanitation">Sanitation</button>
@@ -200,7 +200,7 @@
       <button aria-pressed="false" data-f="General">General</button>
     </div>
     <p id="queueCount" role="status"></p>
-    <div class="issue-list" id="issueList"></div>
+    <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
   </section>
 </main>
 
