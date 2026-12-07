@@ -294,6 +294,7 @@ function render(){
             <span class="priority-badge ${pClass}">${i.ai.urgency.toUpperCase()}</span>
           </div>
           <p class="desc">${escapeHtml(i.desc)}</p>
+          ${i.photo ? `<p class="desc">Photo note: ${escapeHtml(i.photo)}</p>` : ""}
           <div class="meta">📍 ${escapeHtml(i.loc)} · ${escapeHtml(i.time)}</div>
         </div>
       </div>
@@ -342,7 +343,7 @@ document.getElementById("reportForm").addEventListener("submit", event=>{
   document.getElementById("description-error").textContent = "";
   const fullText = desc + " " + photo;
   const ai = classify(fullText);
-  issues.unshift({ desc, loc, time:"just now", ai });
+  issues.unshift({ desc, loc, photo, time:"just now", ai });
   // Reveal the new report even if a different category was selected.
   selectFilter("all");
 
