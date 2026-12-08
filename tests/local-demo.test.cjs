@@ -47,3 +47,22 @@ test('clearing local reports restores samples and discards the last result', () 
   assert.equal(el('aiBadges').innerHTML, '');
   assert.match(el('aiText').textContent, /Sample reports remain/);
 });
+
+test('oversized report text is rejected without adding to the queue', () => {
+  const script = readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = new Map();
+  const element = () => ({ value: '', innerHTML: '', textContent: '',
+    appendChild() {}, addEventListener(type, fn) { this[type] = fn; },
+    classList: { add() {} },
+  });
+  const document = { createElement: element, querySelectorAll() { return []; },
+    getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
+  const el = document.getElementById;
+  runInNewContext(script, { document });
+  const samples = el('statTotal').textContent;
+  el('descInput').value = 'Water leak';
+  el('photoNote').value = 'x'.repeat(281);
+  el('reportForm').submit({ preventDefault() {} });
+  assert.equal(el('statTotal').textContent, samples);
+  assert.match(el('description-error').textContent, /Photo note must be 280 characters/);
+});

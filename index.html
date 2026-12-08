@@ -167,16 +167,16 @@
     <h2>📍 Report a Civic Issue</h2>
     <form id="reportForm">
     <label for="descInput">What's the issue?</label>
-    <textarea required aria-describedby="description-error" id="descInput" placeholder="e.g. Large pothole near the school gate, cars are swerving into the bike lane to avoid it..."></textarea>
+    <textarea required aria-describedby="description-error" id="descInput" maxlength="1200" placeholder="e.g. Large pothole near the school gate, cars are swerving into the bike lane to avoid it..."></textarea>
 
     <p id="description-error" role="alert"></p>
     <label for="locInput">Location</label>
     <div class="loc-row">
-      <input type="text" id="locInput" placeholder="e.g. Sector 12 Main Road">
+      <input type="text" id="locInput" maxlength="160" placeholder="e.g. Sector 12 Main Road">
     </div>
 
     <label for="photoNote">Optional photo note</label>
-    <input type="text" id="photoNote" placeholder="e.g. photo shows standing water, 2ft wide crack">
+    <input type="text" id="photoNote" maxlength="280" placeholder="e.g. photo shows standing water, 2ft wide crack">
 
     <button type="submit" class="submit-btn" id="submitBtn">Analyze Example</button>
     </form>
@@ -354,6 +354,14 @@ document.getElementById("reportForm").addEventListener("submit", event=>{
     return;
   }
 
+  const fieldLimits = [[desc, 1200, "Description", "descInput"], [loc, 160, "Location", "locInput"], [photo, 280, "Photo note", "photoNote"]];
+  for (const [value, limit, label, field] of fieldLimits) {
+    if (value.length > limit) {
+      document.getElementById("description-error").textContent = `${label} must be ${limit} characters or fewer.`;
+      document.getElementById(field).focus?.();
+      return;
+    }
+  }
   document.getElementById("description-error").textContent = "";
   const fullText = photo ? desc + ". " + photo : desc;
   const ai = classify(fullText);
