@@ -22,3 +22,28 @@ test('submission clearly reports that the example is local', () => {
   assert.match(document.getElementById('aiText').textContent, /has not been sent to a department/);
   assert.match(document.getElementById('aiText').textContent, /disappear when the page reloads/);
 });
+
+test('clearing local reports restores samples and discards the last result', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = new Map();
+  const element = () => ({ value: '', innerHTML: '', textContent: '',
+    appendChild() {}, addEventListener(type, fn) { this[type] = fn; },
+    classList: { add() {} },
+  });
+  const document = { createElement: element, querySelectorAll() { return []; },
+    getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
+  const el = document.getElementById;
+  runInNewContext(script, { document });
+  const samples = el('statTotal').textContent;
+  assert.equal(el('resetQueue').disabled, true);
+  el('descInput').value = 'Water pipe is leaking';
+  el('reportForm').submit({ preventDefault() {} });
+  assert.equal(el('statTotal').textContent, samples + 1);
+  assert.equal(el('resetQueue').disabled, false);
+  el('resetQueue').click();
+  assert.equal(el('statTotal').textContent, samples);
+  assert.equal(el('resetQueue').disabled, true);
+  assert.equal(el('aiBadges').innerHTML, '');
+  assert.match(el('aiText').textContent, /Sample reports remain/);
+});

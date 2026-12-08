@@ -199,6 +199,7 @@
       <button aria-pressed="false" data-f="Safety">Safety</button>
       <button aria-pressed="false" data-f="General">General</button>
     </div>
+    <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
   </section>
@@ -259,6 +260,7 @@ const issues = [
   {desc:"Water pipe leak flooding the lane, standing water outside residential block.", loc:"Block C, Housing Colony", time:"Sample report"},
 ];
 
+const sampleCount = issues.length;
 let currentFilter = "all";
 
 // Report text is user-provided and must remain text when inserted into markup.
@@ -308,6 +310,7 @@ function render(){
     list.appendChild(div);
   });
 
+  document.getElementById("resetQueue").disabled = issues.length === sampleCount;
   document.getElementById("statTotal").textContent = issues.length;
   document.getElementById("statHigh").textContent = issues.filter(i=>i.ai.urgency==="high").length;
 }
@@ -329,6 +332,15 @@ document.getElementById("filters").addEventListener("click", e=>{
   if(e.target.tagName !== "BUTTON") return;
   selectFilter(e.target.dataset.f);
   render();
+});
+
+document.getElementById("resetQueue").addEventListener("click", ()=>{
+  issues.splice(0, issues.length - sampleCount);
+  selectFilter("all");
+  document.getElementById("aiBadges").innerHTML = "";
+  document.getElementById("aiText").textContent = "Your local reports were cleared. Sample reports remain.";
+  render();
+  document.getElementById("descInput").focus?.();
 });
 
 document.getElementById("reportForm").addEventListener("submit", event=>{
