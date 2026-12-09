@@ -54,3 +54,17 @@ test('the high-priority toggle combines with text search and category', () => {
   el('queueSearch').input({target: {value: 'market'}});
   assert.equal(el('queueCount').textContent, '0 of 4 reports shown');
 });
+
+
+test('reset filters restores the full queue without deleting local reports', () => {
+  const el = fixture();
+  el('descInput').value = 'New pothole';
+  el('reportForm').submit({preventDefault() {}});
+  el('queueHighOnly').change({target: {checked: true}});
+  el('queueSearch').input({target: {value: 'unobtainium'}});
+  assert.equal(el('resetQueueFilters').disabled, false);
+  el('resetQueueFilters').click();
+  assert.equal(el('queueCount').textContent, '5 of 5 reports shown');
+  assert.equal(el('resetQueueFilters').disabled, true);
+  assert.equal(el('resetQueue').disabled, false);
+});

@@ -202,6 +202,7 @@
     <label for="queueSearch">Search reports</label>
     <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description or location">
     <label><input type="checkbox" id="queueHighOnly" aria-controls="issueList"> Only high-priority reports</label>
+    <button type="button" id="resetQueueFilters" disabled>Reset filters</button>
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
@@ -319,6 +320,7 @@ function render(){
   });
 
   document.getElementById("resetQueue").disabled = issues.length === sampleCount;
+  document.getElementById("resetQueueFilters").disabled = currentFilter === "all" && !terms.length && !highOnly;
   document.getElementById("statTotal").textContent = issues.length;
   document.getElementById("statHigh").textContent = issues.filter(i=>i.ai.urgency==="high").length;
 }
@@ -352,17 +354,23 @@ document.getElementById("queueHighOnly").addEventListener("change", event=>{
   render();
 });
 
-function clearQueueSearch(){
+function resetQueueFilters(){
+  selectFilter("all");
   document.getElementById("queueHighOnly").checked = false;
   highOnly = false;
   document.getElementById("queueSearch").value = "";
   currentSearch = "";
 }
 
+document.getElementById("resetQueueFilters").addEventListener("click", ()=>{
+  resetQueueFilters();
+  render();
+  document.getElementById("queueSearch").focus?.();
+});
+
 document.getElementById("resetQueue").addEventListener("click", ()=>{
   issues.splice(0, issues.length - sampleCount);
-  selectFilter("all");
-  clearQueueSearch();
+  resetQueueFilters();
   document.getElementById("aiBadges").innerHTML = "";
   document.getElementById("aiText").textContent = "Your local reports were cleared. Sample reports remain.";
   render();
@@ -397,8 +405,7 @@ reportForm.addEventListener("submit", event=>{
   const ai = classify(fullText);
   issues.unshift({ desc, loc, photo, time:new Date().toLocaleString(), ai });
   // Reveal the new report even if a category or search had hidden it.
-  selectFilter("all");
-  clearQueueSearch();
+  resetQueueFilters();
 
   const resBox = document.getElementById("aiResult");
   resBox.classList.add("show");

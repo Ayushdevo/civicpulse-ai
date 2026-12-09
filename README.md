@@ -412,3 +412,5 @@ This project is open-source and available for educational, research, and communi
 
 
 Search the local queue by words in descriptions and locations. Submitting a new example clears the search so the new report is visible.
+
+The high-priority toggle composes with category and text filters. **Reset filters** restores the whole queue without deleting a report.
