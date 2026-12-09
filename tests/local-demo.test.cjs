@@ -74,3 +74,21 @@ test('each field links to the announced validation error', () => {
     assert.match(tag, /aria-describedby="description-error"/);
   }
 });
+
+test('editing the form clears an obsolete validation error', () => {
+  const script = readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = new Map();
+  const el = id => {
+    if (!elements.has(id)) elements.set(id, { value: '', focus() {},
+      addEventListener(name, fn) { this[name] = fn; }, appendChild() {},
+      classList: {add() {}},
+    });
+    return elements.get(id);
+  };
+  runInNewContext(script, { document: {getElementById: el, querySelectorAll: () => [], createElement: () => ({})} });
+  el('reportForm').submit({preventDefault() {}});
+  assert.match(el('description-error').textContent, /describe the issue/);
+  el('descInput').value = 'Water pipe leak';
+  el('reportForm').input();
+  assert.equal(el('description-error').textContent, '');
+});

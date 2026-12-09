@@ -343,7 +343,11 @@ document.getElementById("resetQueue").addEventListener("click", ()=>{
   document.getElementById("descInput").focus?.();
 });
 
-document.getElementById("reportForm").addEventListener("submit", event=>{
+const reportForm = document.getElementById("reportForm");
+reportForm.addEventListener("input", ()=>{
+  document.getElementById("description-error").textContent = "";
+});
+reportForm.addEventListener("submit", event=>{
   event.preventDefault();
   const desc = document.getElementById("descInput").value.trim();
   const loc = document.getElementById("locInput").value.trim() || "Unknown location";
