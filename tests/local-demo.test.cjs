@@ -66,3 +66,11 @@ test('oversized report text is rejected without adding to the queue', () => {
   assert.equal(el('statTotal').textContent, samples);
   assert.match(el('description-error').textContent, /Photo note must be 280 characters/);
 });
+
+test('each field links to the announced validation error', () => {
+  const html = readFileSync('index.html', 'utf8');
+  for (const name of ['descInput', 'locInput', 'photoNote']) {
+    const tag = html.match(new RegExp('<(?:input|textarea) [^>]*id="' + name + '"[^>]*>'))?.[0];
+    assert.match(tag, /aria-describedby="description-error"/);
+  }
+});
