@@ -43,3 +43,14 @@ test('new submissions reset queue search so the report stays visible', () => {
   assert.equal(el('queueCount').textContent, '5 of 5 reports shown');
   assert.ok(el('issueList').children.some(node => /Cedar Terrace/.test(node.innerHTML)));
 });
+
+
+test('the high-priority toggle combines with text search and category', () => {
+  const el = fixture();
+  el('queueHighOnly').change({target: {checked: true}});
+  assert.equal(el('queueCount').textContent, '2 of 4 reports shown');
+  el('filters').click({target: {tagName: 'BUTTON', dataset: {f: 'Road'}}});
+  assert.equal(el('queueCount').textContent, '1 of 4 reports shown');
+  el('queueSearch').input({target: {value: 'market'}});
+  assert.equal(el('queueCount').textContent, '0 of 4 reports shown');
+});

@@ -201,6 +201,7 @@
     </div>
     <label for="queueSearch">Search reports</label>
     <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description or location">
+    <label><input type="checkbox" id="queueHighOnly" aria-controls="issueList"> Only high-priority reports</label>
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
@@ -262,6 +263,7 @@ const issues = [
 const sampleCount = issues.length;
 let currentFilter = "all";
 let currentSearch = "";
+let highOnly = false;
 
 // Report text is user-provided and must remain text when inserted into markup.
 function escapeHtml(value){
@@ -277,6 +279,7 @@ function render(){
   const terms = currentSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const filtered = sorted.filter(i => {
     if (currentFilter !== "all" && i.ai.category !== currentFilter) return false;
+    if (highOnly && i.ai.urgency !== "high") return false;
     const text = [i.desc, i.loc].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
@@ -286,7 +289,7 @@ function render(){
 
   if(filtered.length === 0){
     const empty = document.createElement("p");
-    empty.textContent = terms.length ? "No reports match this search." : "No reports in this category.";
+    empty.textContent = terms.length || highOnly ? "No reports match the current filters." : "No reports in this category.";
     list.appendChild(empty);
   }
 
@@ -344,7 +347,14 @@ document.getElementById("queueSearch").addEventListener("input", event=>{
   render();
 });
 
+document.getElementById("queueHighOnly").addEventListener("change", event=>{
+  highOnly = event.target.checked;
+  render();
+});
+
 function clearQueueSearch(){
+  document.getElementById("queueHighOnly").checked = false;
+  highOnly = false;
   document.getElementById("queueSearch").value = "";
   currentSearch = "";
 }
