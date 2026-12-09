@@ -410,3 +410,5 @@ This project is open-source and available for educational, research, and communi
 
 ### ⭐ If you found this project interesting, please consider starring the repository.
 
+
+Search the local queue by words in descriptions and locations. Submitting a new example clears the search so the new report is visible.

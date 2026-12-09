@@ -1,0 +1,45 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
+const { test } = require('node:test');
+
+function fixture() {
+  const script = readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = new Map();
+  const newNode = () => ({
+    value: '', textContent: '', children: [],
+    set innerHTML(value) { this.html = value; if (!value) this.children = []; },
+    get innerHTML() { return this.html; },
+    appendChild(child) { this.children.push(child); },
+    addEventListener(type, handler) { this[type] = handler; },
+    classList: {add() {}, toggle() {}},
+  });
+  const el = id => {
+    if (!elements.has(id)) elements.set(id, newNode());
+    return elements.get(id);
+  };
+  runInNewContext(script, {document: {getElementById: el, createElement: newNode, querySelectorAll: () => []}});
+  return el;
+}
+
+test('queue search combines case-insensitive terms from description and location', () => {
+  const el = fixture();
+  el('queueSearch').input({target: {value: 'SCHOOL sector'}});
+  assert.equal(el('queueCount').textContent, '1 of 4 reports shown');
+  assert.match(el('issueList').children[0].innerHTML, /pothole/);
+  el('queueSearch').input({target: {value: 'unobtainium'}});
+  assert.equal(el('queueCount').textContent, '0 of 4 reports shown');
+  assert.match(el('issueList').children[0].textContent, /No reports match/);
+});
+
+test('new submissions reset queue search so the report stays visible', () => {
+  const el = fixture();
+  const search = el('queueSearch');
+  search.value = 'unobtainium';
+  search.input({target: search});
+  el('descInput').value = 'Streetlight not working near Cedar Terrace';
+  el('reportForm').submit({preventDefault() {}});
+  assert.equal(search.value, '');
+  assert.equal(el('queueCount').textContent, '5 of 5 reports shown');
+  assert.ok(el('issueList').children.some(node => /Cedar Terrace/.test(node.innerHTML)));
+});

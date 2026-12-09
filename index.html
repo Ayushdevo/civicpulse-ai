@@ -199,6 +199,8 @@
       <button aria-pressed="false" data-f="Safety">Safety</button>
       <button aria-pressed="false" data-f="General">General</button>
     </div>
+    <label for="queueSearch">Search reports</label>
+    <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description or location">
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
@@ -259,6 +261,7 @@ const issues = [
 
 const sampleCount = issues.length;
 let currentFilter = "all";
+let currentSearch = "";
 
 // Report text is user-provided and must remain text when inserted into markup.
 function escapeHtml(value){
@@ -271,14 +274,19 @@ function render(){
   const list = document.getElementById("issueList");
   list.innerHTML = "";
   const sorted = [...issues].sort((a,b)=> b.ai.score - a.ai.score);
-  const filtered = sorted.filter(i => currentFilter==="all" || i.ai.category===currentFilter);
+  const terms = currentSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const filtered = sorted.filter(i => {
+    if (currentFilter !== "all" && i.ai.category !== currentFilter) return false;
+    const text = [i.desc, i.loc].join(" ").toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
 
   document.getElementById("queueCount").textContent =
     `${filtered.length} of ${issues.length} reports shown`;
 
   if(filtered.length === 0){
     const empty = document.createElement("p");
-    empty.textContent = "No reports in this category.";
+    empty.textContent = terms.length ? "No reports match this search." : "No reports in this category.";
     list.appendChild(empty);
   }
 
@@ -331,9 +339,20 @@ document.getElementById("filters").addEventListener("click", e=>{
   render();
 });
 
+document.getElementById("queueSearch").addEventListener("input", event=>{
+  currentSearch = event.target.value;
+  render();
+});
+
+function clearQueueSearch(){
+  document.getElementById("queueSearch").value = "";
+  currentSearch = "";
+}
+
 document.getElementById("resetQueue").addEventListener("click", ()=>{
   issues.splice(0, issues.length - sampleCount);
   selectFilter("all");
+  clearQueueSearch();
   document.getElementById("aiBadges").innerHTML = "";
   document.getElementById("aiText").textContent = "Your local reports were cleared. Sample reports remain.";
   render();
@@ -367,8 +386,9 @@ reportForm.addEventListener("submit", event=>{
   const fullText = photo ? desc + ". " + photo : desc;
   const ai = classify(fullText);
   issues.unshift({ desc, loc, photo, time:new Date().toLocaleString(), ai });
-  // Reveal the new report even if a different category was selected.
+  // Reveal the new report even if a category or search had hidden it.
   selectFilter("all");
+  clearQueueSearch();
 
   const resBox = document.getElementById("aiResult");
   resBox.classList.add("show");
