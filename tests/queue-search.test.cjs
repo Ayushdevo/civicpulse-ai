@@ -79,3 +79,18 @@ test('photo notes are searchable with canonical Unicode equivalents', () => {
   assert.equal(el('queueCount').textContent, '1 of 5 reports shown');
   assert.match(el('issueList').children[0].innerHTML, /Café sign/);
 });
+
+
+test('my reports filter keeps examples separate and resets with the queue', () => {
+  const el = fixture();
+  el('descInput').value = 'Local water leak';
+  el('reportForm').submit({preventDefault() {}});
+  const local = el('queueLocalOnly');
+  local.checked = true;
+  local.change({target: local});
+  assert.equal(el('queueCount').textContent, '1 of 5 reports shown');
+  assert.match(el('issueList').children[0].innerHTML, /Local water leak/);
+  el('resetQueue').click();
+  assert.equal(local.checked, false);
+  assert.equal(el('queueCount').textContent, '4 of 4 reports shown');
+});
