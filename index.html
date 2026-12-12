@@ -209,6 +209,7 @@
       <option value="recent">Newest reports first</option>
     </select>
     <button type="button" id="resetQueueFilters" disabled>Reset filters</button>
+    <button type="button" id="exportQueue" disabled>Download my reports as JSON</button>
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
     <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports"></div>
@@ -354,6 +355,7 @@ function render(){
     list.appendChild(div);
   });
 
+  document.getElementById("exportQueue").disabled = issues.length === sampleCount;
   document.getElementById("resetQueue").disabled = issues.length === sampleCount;
   document.getElementById("resetQueueFilters").disabled = currentFilter === "all" && !terms.length && !highOnly && !localOnly && currentSort === "priority";
   document.getElementById("statTotal").textContent = issues.length;
@@ -415,6 +417,24 @@ document.getElementById("resetQueueFilters").addEventListener("click", ()=>{
   resetQueueFilters();
   render();
   document.getElementById("queueSearch").focus?.();
+});
+
+function exportLocalReports(){
+  const records = issues.filter(report => report.local).map(report => ({
+    description: report.desc, location: report.loc, photo_note: report.photo,
+    category: report.ai.category, priority: report.ai.urgency,
+  }));
+  return JSON.stringify(records, null, 2);
+}
+
+document.getElementById("exportQueue").addEventListener("click", ()=>{
+  if (issues.length === sampleCount) return;
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(new Blob([exportLocalReports()], {type:"application/json"}));
+  link.href = url;
+  link.download = "civicpulse-local-reports.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 document.getElementById("resetQueue").addEventListener("click", ()=>{

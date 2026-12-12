@@ -18,7 +18,8 @@ function fixture() {
     if (!elements.has(id)) elements.set(id, newNode());
     return elements.get(id);
   };
-  runInNewContext(script, {document: {getElementById: el, createElement: newNode, querySelectorAll: () => []}});
+  const serialize = runInNewContext(script + "\nexportLocalReports", {document: {getElementById: el, createElement: newNode, querySelectorAll: () => []}});
+  el.serialize = serialize;
   return el;
 }
 
@@ -117,4 +118,18 @@ test('removing one local report preserves the others and the sample queue', () =
   assert.equal(el('queueCount').textContent, '5 of 5 reports shown');
   assert.match(el('aiText').textContent, /was removed/);
   assert.ok(el('issueList').children.some(node => /First sidewalk/.test(node.innerHTML)));
+});
+
+test('local export excludes sample rows and retains the original report fields', () => {
+  const el = fixture();
+  assert.equal(el('exportQueue').disabled, true);
+  el('descInput').value = 'Water pipe leak';
+  el('locInput').value = 'Station';
+  el('photoNote').value = 'Near sign';
+  el('reportForm').submit({preventDefault() {}});
+  assert.equal(el('exportQueue').disabled, false);
+  assert.deepEqual(JSON.parse(el.serialize()), [{
+    description: 'Water pipe leak', location: 'Station', photo_note: 'Near sign',
+    category: 'Water', priority: 'low',
+  }]);
 });
