@@ -68,3 +68,14 @@ test('reset filters restores the full queue without deleting local reports', () 
   assert.equal(el('resetQueueFilters').disabled, true);
   assert.equal(el('resetQueue').disabled, false);
 });
+
+
+test('photo notes are searchable with canonical Unicode equivalents', () => {
+  const el = fixture();
+  el('descInput').value = 'Broken paving by the park';
+  el('photoNote').value = 'Near Café sign';
+  el('reportForm').submit({preventDefault() {}});
+  el('queueSearch').input({target: {value: 'Cafe\u0301 park'}});
+  assert.equal(el('queueCount').textContent, '1 of 5 reports shown');
+  assert.match(el('issueList').children[0].innerHTML, /Café sign/);
+});

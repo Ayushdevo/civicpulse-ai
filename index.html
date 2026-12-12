@@ -200,7 +200,7 @@
       <button aria-pressed="false" data-f="General">General</button>
     </div>
     <label for="queueSearch">Search reports</label>
-    <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description or location">
+    <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description, location, or photo note">
     <label><input type="checkbox" id="queueHighOnly" aria-controls="issueList"> Only high-priority reports</label>
     <button type="button" id="resetQueueFilters" disabled>Reset filters</button>
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
@@ -273,15 +273,19 @@ function escapeHtml(value){
   })[char]);
 }
 
+function searchableText(value){
+  return String(value).normalize("NFC").toLowerCase();
+}
+
 function render(){
   const list = document.getElementById("issueList");
   list.innerHTML = "";
   const sorted = [...issues].sort((a,b)=> b.ai.score - a.ai.score);
-  const terms = currentSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const terms = searchableText(currentSearch).trim().split(/\s+/).filter(Boolean);
   const filtered = sorted.filter(i => {
     if (currentFilter !== "all" && i.ai.category !== currentFilter) return false;
     if (highOnly && i.ai.urgency !== "high") return false;
-    const text = [i.desc, i.loc].join(" ").toLowerCase();
+    const text = searchableText([i.desc, i.loc, i.photo].join(" "));
     return terms.every(term => text.includes(term));
   });
 
