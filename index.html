@@ -268,11 +268,13 @@ const issues = [
 ];
 
 const sampleCount = issues.length;
+let nextReportId = 1;
 let currentFilter = "all";
 let currentSearch = "";
 let highOnly = false;
 let localOnly = false;
 let currentSort = "priority";
+let lastAnalyzedId = null;
 
 // Report text is user-provided and must remain text when inserted into markup.
 function escapeHtml(value){
@@ -329,6 +331,26 @@ function render(){
         <div class="lbl">urgency</div>
       </div>
     `;
+    if (i.local) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove report";
+      remove.setAttribute?.("aria-label", `Remove local report: ${i.desc.slice(0, 60)}`);
+      remove.addEventListener("click", () => {
+        const index = issues.findIndex(report => report.id === i.id);
+        if (index < 0) return;
+        issues.splice(index, 1);
+        // Do not leave the deleted report visible in the last-analysis panel.
+        if (i.id === lastAnalyzedId) {
+          lastAnalyzedId = null;
+          document.getElementById("aiBadges").innerHTML = "";
+          document.getElementById("aiText").textContent = "Your local report was removed.";
+        }
+        render();
+        list.focus?.();
+      });
+      div.appendChild(remove);
+    }
     list.appendChild(div);
   });
 
@@ -397,6 +419,7 @@ document.getElementById("resetQueueFilters").addEventListener("click", ()=>{
 
 document.getElementById("resetQueue").addEventListener("click", ()=>{
   issues.splice(0, issues.length - sampleCount);
+  lastAnalyzedId = null;
   resetQueueFilters();
   document.getElementById("aiBadges").innerHTML = "";
   document.getElementById("aiText").textContent = "Your local reports were cleared. Sample reports remain.";
@@ -430,7 +453,8 @@ reportForm.addEventListener("submit", event=>{
   document.getElementById("description-error").textContent = "";
   const fullText = photo ? desc + ". " + photo : desc;
   const ai = classify(fullText);
-  issues.unshift({ desc, loc, photo, local:true, time:new Date().toLocaleString(), ai });
+  lastAnalyzedId = nextReportId++;
+  issues.unshift({ id:lastAnalyzedId, desc, loc, photo, local:true, time:new Date().toLocaleString(), ai });
   // Reveal the new report even if a category or search had hidden it.
   resetQueueFilters();
 

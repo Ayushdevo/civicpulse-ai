@@ -105,3 +105,16 @@ test('newest sorting brings recent low-priority reports above sample hazards', (
   el('resetQueueFilters').click();
   assert.equal(el('queueSort').value, 'priority');
 });
+
+test('removing one local report preserves the others and the sample queue', () => {
+  const el = fixture();
+  for (const text of ['First sidewalk sign', 'Second sidewalk sign']) {
+    el('descInput').value = text;
+    el('reportForm').submit({preventDefault() {}});
+  }
+  const localReport = el('issueList').children.find(node => /Second sidewalk/.test(node.innerHTML));
+  localReport.children[0].click();
+  assert.equal(el('queueCount').textContent, '5 of 5 reports shown');
+  assert.match(el('aiText').textContent, /was removed/);
+  assert.ok(el('issueList').children.some(node => /First sidewalk/.test(node.innerHTML)));
+});
