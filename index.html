@@ -203,10 +203,15 @@
     <input type="search" id="queueSearch" aria-controls="issueList" maxlength="160" placeholder="Search description, location, or photo note">
     <label><input type="checkbox" id="queueHighOnly" aria-controls="issueList"> Only high-priority reports</label>
     <label><input type="checkbox" id="queueLocalOnly" aria-controls="issueList"> Only my reports</label>
+    <label for="queueSort">Sort reports</label>
+    <select id="queueSort" aria-controls="issueList">
+      <option value="priority">Highest priority first</option>
+      <option value="recent">Newest reports first</option>
+    </select>
     <button type="button" id="resetQueueFilters" disabled>Reset filters</button>
     <button type="button" id="resetQueue" disabled>Clear my local reports</button>
     <p id="queueCount" role="status"></p>
-    <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports in priority order"></div>
+    <div class="issue-list" id="issueList" tabindex="0" role="region" aria-label="Reports"></div>
   </section>
 </main>
 
@@ -267,6 +272,7 @@ let currentFilter = "all";
 let currentSearch = "";
 let highOnly = false;
 let localOnly = false;
+let currentSort = "priority";
 
 // Report text is user-provided and must remain text when inserted into markup.
 function escapeHtml(value){
@@ -282,7 +288,7 @@ function searchableText(value){
 function render(){
   const list = document.getElementById("issueList");
   list.innerHTML = "";
-  const sorted = [...issues].sort((a,b)=> b.ai.score - a.ai.score);
+  const sorted = currentSort === "recent" ? issues : [...issues].sort((a,b)=> b.ai.score - a.ai.score);
   const terms = searchableText(currentSearch).trim().split(/\s+/).filter(Boolean);
   const filtered = sorted.filter(i => {
     if (currentFilter !== "all" && i.ai.category !== currentFilter) return false;
@@ -327,7 +333,7 @@ function render(){
   });
 
   document.getElementById("resetQueue").disabled = issues.length === sampleCount;
-  document.getElementById("resetQueueFilters").disabled = currentFilter === "all" && !terms.length && !highOnly && !localOnly;
+  document.getElementById("resetQueueFilters").disabled = currentFilter === "all" && !terms.length && !highOnly && !localOnly && currentSort === "priority";
   document.getElementById("statTotal").textContent = issues.length;
   document.getElementById("statHigh").textContent = issues.filter(i=>i.ai.urgency==="high").length;
 }
@@ -366,8 +372,15 @@ document.getElementById("queueLocalOnly").addEventListener("change", event=>{
   render();
 });
 
+document.getElementById("queueSort").addEventListener("change", event=>{
+  currentSort = event.target.value === "recent" ? "recent" : "priority";
+  render();
+});
+
 function resetQueueFilters(){
   selectFilter("all");
+  currentSort = "priority";
+  document.getElementById("queueSort").value = currentSort;
   document.getElementById("queueHighOnly").checked = false;
   highOnly = false;
   document.getElementById("queueLocalOnly").checked = false;

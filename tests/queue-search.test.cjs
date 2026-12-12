@@ -94,3 +94,14 @@ test('my reports filter keeps examples separate and resets with the queue', () =
   assert.equal(local.checked, false);
   assert.equal(el('queueCount').textContent, '4 of 4 reports shown');
 });
+
+test('newest sorting brings recent low-priority reports above sample hazards', () => {
+  const el = fixture();
+  el('descInput').value = 'New sidewalk sign';
+  el('reportForm').submit({preventDefault() {}});
+  assert.doesNotMatch(el('issueList').children[0].innerHTML, /New sidewalk sign/);
+  el('queueSort').change({target: {value: 'recent'}});
+  assert.match(el('issueList').children[0].innerHTML, /New sidewalk sign/);
+  el('resetQueueFilters').click();
+  assert.equal(el('queueSort').value, 'priority');
+});
