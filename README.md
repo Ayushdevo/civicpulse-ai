@@ -89,7 +89,7 @@ Automatically categorizes complaints into:
 
 ### ⚡ AI-Powered Urgency Scoring
 
-Each complaint receives a priority score from **0–100**.
+Each complaint receives a heuristic priority score on a **0–100** scale. After submitting a report, the prototype shows the keywords that led to the suggested category and priority. Missing keyword matches are not evidence that a situation is safe.
 
 The scoring engine evaluates:
 

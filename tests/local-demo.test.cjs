@@ -19,6 +19,8 @@ test('submission clearly reports that the example is local', () => {
   runInNewContext(script, { document, setTimeout: fn => fn(), alert() {} });
   document.getElementById('reportForm').submit({ preventDefault() {} });
   assert.match(document.getElementById('aiText').textContent, /category is Water/);
+  assert.match(document.getElementById('aiExplanation').textContent, /Category keywords: water, leak\./);
+  assert.match(document.getElementById('aiExplanation').textContent, /No priority keywords matched/);
   assert.match(document.getElementById('aiText').textContent, /has not been sent to a department/);
   assert.match(document.getElementById('aiText').textContent, /disappear when the page reloads/);
 });
@@ -45,6 +47,7 @@ test('clearing local reports restores samples and discards the last result', () 
   assert.equal(el('statTotal').textContent, samples);
   assert.equal(el('resetQueue').disabled, true);
   assert.equal(el('aiBadges').innerHTML, '');
+  assert.equal(el('aiExplanation').textContent, '');
   assert.match(el('aiText').textContent, /Sample reports remain/);
 });
 

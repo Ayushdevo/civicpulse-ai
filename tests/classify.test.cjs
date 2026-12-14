@@ -25,3 +25,14 @@ test('priority bands remain ordered even with the detail boost', () => {
 test('formatting whitespace does not inflate a report score', () => {
   assert.equal(classify('broken' + ' '.repeat(400) + 'road').score, classify('broken road').score);
 });
+
+test('reports only the category and priority terms that actually won', () => {
+  const result = classify('A gas-leak next to a broken road');
+  assert.equal(result.category, 'Safety');
+  assert.equal(result.urgency, 'high');
+  assert.deepEqual(Array.from(result.categoryTerms), ['gas leak']);
+  assert.deepEqual(Array.from(result.urgencyTerms), ['gas leak']);
+  const fallback = classify('unrecognized text');
+  assert.deepEqual(Array.from(fallback.categoryTerms), []);
+  assert.deepEqual(Array.from(fallback.urgencyTerms), []);
+});

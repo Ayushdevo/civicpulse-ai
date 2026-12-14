@@ -185,6 +185,7 @@
     <div class="ai-result" id="aiResult" role="status">
       <div id="aiBadges"></div>
       <div id="aiText" style="margin-top:8px;"></div>
+      <p id="aiExplanation" style="margin-top:8px;"></p>
     </div>
   </section>
 
@@ -240,25 +241,40 @@ function hasTerm(text, key){
 
 function classify(text){
   const lower = text.trim().toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu, " ");
-  let best = { cat:"General", icon:"📋", color:"#5C6F65", score:0, specificity:0 };
+  let best = { cat:"General", icon:"📋", color:"#5C6F65", score:0, specificity:0, matches:[] };
   for(const rule of CATEGORY_RULES){
     const matches = rule.keys.filter(key => hasTerm(lower, key));
     const hits = matches.length;
     const specificity = Math.max(0, ...matches.map(key => key.length));
     if(hits > best.score || (hits === best.score && specificity > best.specificity)){
-      best = {...rule, score:hits, specificity};
+      best = {...rule, score:hits, specificity, matches};
     }
   }
 
   let urgency = "low";
   let baseScore = 42;
-  if(URGENCY_KEYS.high.some(k=>hasTerm(lower, k))){ urgency="high"; baseScore = 85; }
-  else if(URGENCY_KEYS.medium.some(k=>hasTerm(lower, k))){ urgency="medium"; baseScore = 62; }
+  let urgencyTerms = URGENCY_KEYS.high.filter(k => hasTerm(lower, k));
+  if(urgencyTerms.length){ urgency="high"; baseScore = 85; }
+  else {
+    urgencyTerms = URGENCY_KEYS.medium.filter(k => hasTerm(lower, k));
+    if(urgencyTerms.length){ urgency="medium"; baseScore = 62; }
+  }
 
-  // length / detail boosts confidence slightly
+  // Length adds a small heuristic boost; it is not model confidence.
   baseScore = Math.min(99, baseScore + Math.min(8, Math.floor(lower.length/40)));
 
-  return { category: best.cat, icon: best.icon, color: best.color, urgency, score: baseScore };
+  return { category: best.cat, icon: best.icon, color: best.color, urgency, score: baseScore,
+    categoryTerms: best.matches, urgencyTerms };
+}
+
+function explainClassification(ai){
+  const category = ai.categoryTerms.length
+    ? `Category keywords: ${ai.categoryTerms.join(", ")}.`
+    : "No category keywords matched.";
+  const priority = ai.urgencyTerms.length
+    ? `Priority keywords: ${ai.urgencyTerms.join(", ")}.`
+    : "No priority keywords matched; this does not rule out a hazard.";
+  return `${category} ${priority}`;
 }
 
 const issues = [
@@ -345,6 +361,7 @@ function render(){
         if (i.id === lastAnalyzedId) {
           lastAnalyzedId = null;
           document.getElementById("aiBadges").innerHTML = "";
+          document.getElementById("aiExplanation").textContent = "";
           document.getElementById("aiText").textContent = "Your local report was removed.";
         }
         render();
@@ -442,6 +459,7 @@ document.getElementById("resetQueue").addEventListener("click", ()=>{
   lastAnalyzedId = null;
   resetQueueFilters();
   document.getElementById("aiBadges").innerHTML = "";
+  document.getElementById("aiExplanation").textContent = "";
   document.getElementById("aiText").textContent = "Your local reports were cleared. Sample reports remain.";
   render();
   document.getElementById("descInput").focus?.();
@@ -485,6 +503,7 @@ reportForm.addEventListener("submit", event=>{
     <span class="badge" style="background:${ai.urgency==='high'?'#C0392B':ai.urgency==='medium'?'#E08E1D':'#2E8B57'}">${ai.urgency.toUpperCase()} PRIORITY</span>
     <span class="badge" style="background:#173A2B">Urgency score: ${ai.score}/100</span>
   `;
+  document.getElementById("aiExplanation").textContent = explainClassification(ai);
   document.getElementById("aiText").textContent = `Local example: Suggested category is ${ai.category}. This report has not been sent to a department and will disappear when the page reloads.`;
 
   document.getElementById("descInput").value = "";
