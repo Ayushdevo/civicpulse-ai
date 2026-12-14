@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const { test } = require('node:test');
 
-function fixture() {
+function fixture(confirm = () => true) {
   const script = readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
   const elements = new Map();
   const newNode = () => ({
@@ -18,7 +18,7 @@ function fixture() {
     if (!elements.has(id)) elements.set(id, newNode());
     return elements.get(id);
   };
-  const serialize = runInNewContext(script + "\nexportLocalReports", {document: {getElementById: el, createElement: newNode, querySelectorAll: () => []}});
+  const serialize = runInNewContext(script + "\nexportLocalReports", {document: {getElementById: el, createElement: newNode, querySelectorAll: () => []}, window: { confirm }});
   el.serialize = serialize;
   return el;
 }
@@ -132,4 +132,27 @@ test('local export excludes sample rows and retains the original report fields',
     description: 'Water pipe leak', location: 'Station', photo_note: 'Near sign',
     category: 'Water', priority: 'low',
   }]);
+});
+
+test('cancelling bulk clear preserves reports, filters and the last analysis', () => {
+  const questions = [];
+  const el = fixture(text => { questions.push(text); return false; });
+  el('resetQueue').click();
+  assert.deepEqual(questions, []);
+  for (const text of ['Water leak near Chetak Road', 'Broken streetlamp']) {
+    el('descInput').value = text;
+    el('reportForm').submit({preventDefault() {}});
+  }
+  const search = el('queueSearch');
+  search.value = 'Chetak';
+  search.input({target: search});
+  const ack = el('aiText').textContent;
+  el('resetQueue').click();
+  assert.equal(questions.length, 1);
+  assert.match(questions[0], /Clear 2 local reports/);
+  assert.match(questions[0], /Download/);
+  assert.equal(el('queueCount').textContent, '1 of 6 reports shown');
+  assert.equal(search.value, 'Chetak');
+  assert.equal(el('aiText').textContent, ack);
+  assert.equal(JSON.parse(el.serialize()).length, 2);
 });

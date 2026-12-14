@@ -455,7 +455,11 @@ document.getElementById("exportQueue").addEventListener("click", ()=>{
 });
 
 document.getElementById("resetQueue").addEventListener("click", ()=>{
-  issues.splice(0, issues.length - sampleCount);
+  const count = issues.length - sampleCount;
+  if (!count) return;
+  const noun = count === 1 ? "report" : "reports";
+  if (!window.confirm(`Clear ${count} local ${noun}? Sample reports will stay. This cannot be undone; cancel and use Download to keep a copy.`)) return;
+  issues.splice(0, count);
   lastAnalyzedId = null;
   resetQueueFilters();
   document.getElementById("aiBadges").innerHTML = "";

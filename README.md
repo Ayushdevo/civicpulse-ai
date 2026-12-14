@@ -415,4 +415,4 @@ Search the local queue by words in descriptions and locations. Submitting a new 
 
 The high-priority toggle composes with category and text filters. **Reset filters** restores the whole queue without deleting a report.
 
-CivicPulse can download reports created in the current page as a local JSON file. The download excludes samples and does not upload anything.
+CivicPulse can download reports created in the current page as a local JSON file. The download excludes samples and does not upload anything. **Clear my local reports** asks before removing the current page’s reports. Cancel to keep the queue and any active filters, or download a copy first.

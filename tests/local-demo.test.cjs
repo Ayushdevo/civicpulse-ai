@@ -36,7 +36,7 @@ test('clearing local reports restores samples and discards the last result', () 
   const document = { createElement: element, querySelectorAll() { return []; },
     getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
   const el = document.getElementById;
-  runInNewContext(script, { document });
+  runInNewContext(script, { document, window: { confirm: () => true } });
   const samples = el('statTotal').textContent;
   assert.equal(el('resetQueue').disabled, true);
   el('descInput').value = 'Water pipe is leaking';
@@ -61,7 +61,7 @@ test('oversized report text is rejected without adding to the queue', () => {
   const document = { createElement: element, querySelectorAll() { return []; },
     getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); } };
   const el = document.getElementById;
-  runInNewContext(script, { document });
+  runInNewContext(script, { document, window: { confirm: () => true } });
   const samples = el('statTotal').textContent;
   el('descInput').value = 'Water leak';
   el('photoNote').value = 'x'.repeat(281);
