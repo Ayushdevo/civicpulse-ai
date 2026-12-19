@@ -236,7 +236,7 @@ const URGENCY_KEYS = {
 
 function hasTerm(text, key){
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`\\b${escaped}s?\\b`).test(text);
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}\\p{M}_])${escaped}s?(?=$|[^\\p{L}\\p{N}\\p{M}_])`, "u").test(text);
 }
 
 function classify(text){
@@ -519,3 +519,4 @@ reportForm.addEventListener("submit", event=>{
 </script>
 </body>
 </html>
+

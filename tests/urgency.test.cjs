@@ -36,3 +36,13 @@ test('typographic dashes preserve multiword hazard matches', () => {
   assert.equal(classify('A gas–leak was reported').urgency, 'high');
   assert.equal(classify('A gas–leak was reported').category, 'Safety');
 });
+
+
+test('hazard terms inside other Unicode words are not standalone matches', () => {
+  for (const report of ['éfire', 'fireé', 'fire\u0301', 'éaccident']) {
+    assert.equal(classify(report).urgency, 'low');
+  }
+  for (const report of ['fire! urgently', 'gas—leak', '火, fire']) {
+    assert.equal(classify(report).urgency, 'high');
+  }
+});
